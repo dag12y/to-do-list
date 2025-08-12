@@ -14,7 +14,23 @@ function initApp() {
     itemEntryForm.addEventListener("submit", (event) => {
         event.preventDefault();
         processSubmission();
+
     });
+
+    const clearItems = document.querySelector("#clearItems");
+    clearItems.addEventListener("click", (e) => {
+        const list=toDoList.getList();
+        if(list.length){
+            const confirmed=confirm("Are you sure you want to clear all the list ?")
+            if(confirmed){
+                toDoList.clearList();
+                updatePersistentData(toDoList.getList())
+                refreshThepage();
+            }
+        }
+    });
+
+    loadListObject()
     refreshThepage();
 }
 
@@ -23,6 +39,16 @@ function refreshThepage() {
     renderList();
     clearItemEntryField();
     setFocusOnItemEntry();
+}
+
+function loadListObject(){
+    const storedList = localStorage.getItem("myToDoList");
+    if (!storedList) return; 
+    const parsedList = JSON.parse(storedList);
+    parsedList.forEach((itemObj) => {
+        const newToDoItem = createNewItem(itemObj._id, itemObj._item);
+        toDoList.addItemToList(newToDoItem);
+    });
 }
 
 function clearListDisplay() {
@@ -48,9 +74,9 @@ function renderList() {
 
 function buildListItem(item) {
     const div = document.createElement("div");
-    div.className="list";
+    div.className = "list";
     const check = document.createElement("input");
-    check.type="checkbox";
+    check.type = "checkbox";
     check.id = item.getId();
     check.tabIndex = 0;
     clickListnerToCheckBox(check);
@@ -66,8 +92,13 @@ function buildListItem(item) {
 function clickListnerToCheckBox(checkbox) {
     checkbox.addEventListener("click", () => {
         toDoList.removeItemFromList(checkbox.id);
-        setTimeout(refreshThepage, 1000);
+        updatePersistentData(toDoList.getList());
+        setTimeout(()=>{refreshThepage()}, 1000);
     });
+}
+
+function updatePersistentData(listArray){
+    localStorage.setItem('myToDoList',JSON.stringify(listArray));
 }
 
 function clearItemEntryField() {
@@ -83,8 +114,9 @@ function processSubmission() {
     if (!newEntryText.length) return;
     const nextItemId = calcNextItemId();
     const toDoItem = createNewItem(nextItemId, newEntryText);
-    toDoList.addItemToList(toDoItem)
-    refreshThepage()
+    toDoList.addItemToList(toDoItem);
+    updatePersistentData(toDoList.getList())
+    refreshThepage();
 }
 
 function getNewEntry() {

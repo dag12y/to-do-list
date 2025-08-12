@@ -7,7 +7,7 @@ export default class ToDoItem{
         return this._id
     }
     setId(id){
-        this._item=id
+        this._id=id
     }
     getItem(){
         return this._item

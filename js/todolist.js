@@ -6,13 +6,12 @@ export default class ToDoList {
         return this._list;
     }
     clearList() {
-        return this._list;
+        return (this._list = []);
     }
     addItemToList(itemObj) {
         this._list.push(itemObj);
     }
-    removeItemFromList(id){
-        const list=this._list
-        list.filter(item=>item.id!==id)
+    removeItemFromList(id) {
+        this._list = this._list.filter((item) => item.getId() !== parseInt(id));
     }
 }
